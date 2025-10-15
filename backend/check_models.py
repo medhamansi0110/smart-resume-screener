@@ -2,7 +2,6 @@ import google.generativeai as genai
 import os
 from dotenv import load_dotenv
 
-# Load the API key from your .env file
 load_dotenv()
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 
@@ -14,7 +13,6 @@ try:
     print("Successfully configured API key.")
     print("Models that support 'generateContent':")
     
-    # List all models and filter for the ones you can use
     for m in genai.list_models():
       if 'generateContent' in m.supported_generation_methods:
         print(f"  - {m.name}")

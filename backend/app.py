@@ -2,15 +2,13 @@ import os
 import json
 from flask import Flask, request, jsonify, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
-import fitz  # PyMuPDF
+import fitz  
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
 load_dotenv()
 
-# --- Configuration ---
-# Your GOOGLE_API_KEY should be in a .env file in this same directory
+
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
 genai.configure(api_key=GOOGLE_API_KEY)
 
@@ -18,14 +16,12 @@ UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
-# --- App & Database Setup ---
 app = Flask(__name__, static_folder='../frontend', static_url_path='/')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///candidates.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 db = SQLAlchemy(app)
 
-# --- Database Model ---
 class Candidate(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     filename = db.Column(db.String(100), nullable=False)
@@ -42,7 +38,6 @@ class Candidate(db.Model):
             'skills': self.extracted_skills.split(',') if self.extracted_skills else []
         }
 
-# --- Helper Function: Extract Text from PDF ---
 def extract_text_from_pdf(file_path):
     try:
         doc = fitz.open(file_path)
@@ -54,7 +49,6 @@ def extract_text_from_pdf(file_path):
         print(f"Error reading PDF: {e}")
         return None
 
-# --- Helper Function: Call LLM for Analysis ---
 def get_llm_analysis(resume_text, job_description):
     generation_config = {
       "temperature": 0.4,
@@ -62,7 +56,6 @@ def get_llm_analysis(resume_text, job_description):
       "top_k": 1,
       "max_output_tokens": 2048,
     }
-    # VVV THIS IS THE ONLY LINE THAT CHANGED VVV
     model = genai.GenerativeModel(model_name="gemini-pro-latest",
                                   generation_config=generation_config)
     
@@ -100,7 +93,6 @@ def get_llm_analysis(resume_text, job_description):
         print(f"Raw LLM Response: {response.text if 'response' in locals() else 'No response'}")
         return None
 
-# --- API Endpoints ---
 @app.route('/')
 def index():
     return send_from_directory(app.static_folder, 'index.html')
@@ -147,7 +139,6 @@ def get_results():
     candidates = Candidate.query.order_by(Candidate.score.desc()).all()
     return jsonify([c.to_dict() for c in candidates])
 
-# --- Main Execution ---
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
