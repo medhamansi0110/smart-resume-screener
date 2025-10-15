@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Resume Screener</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <i class="fa-solid fa-robot header-icon"></i>
+            <h1>Smart Resume Screener</h1>
+            <p>Upload a resume and job description to get an instant match score.</p>
+        </header>
+
+        <main>
+            <div class="card form-card">
+                <h2>Screen a New Candidate</h2>
+                <form id="upload-form">
+                    <div class="form-group">
+                        <label for="job-description">Job Description</label>
+                        <textarea id="job-description" name="job_description" rows="8" placeholder="Paste the full job description here..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="resume">Upload Resume (PDF)</label>
+                        <input type="file" id="resume" name="resume" accept=".pdf" required>
+                    </div>
+                    <button type="submit" id="submit-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Screen Resume
+                    </button>
+                </form>
+            </div>
+
+            <div class="card results-card">
+                <div class="results-header">
+                    <h2>Screening Results</h2>
+                    <div id="loader" class="loader hidden"></div>
+                </div>
+                <div id="results-container">
+                    <p class="placeholder">No candidates have been screened yet.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
